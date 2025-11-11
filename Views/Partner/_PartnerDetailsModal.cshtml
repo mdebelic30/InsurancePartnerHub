@@ -1,0 +1,149 @@
+@model InsurancePartnerHub.Models.PartnerDetailsViewModel
+
+<div class="modal-header bg-info text-white">
+    <h5 class="modal-title">
+        <i class="fas fa-user"></i> Detalji partnera: @Model.FullName
+    </h5>
+    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-user-circle"></i> Osnovni podaci</h6>
+            <table class="table table-sm table-borderless">
+                <tbody>
+                    <tr>
+                        <td class="font-weight-bold">Puno ime:</td>
+                        <td>@Model.FullName</td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Adresa:</td>
+                        <td>@(Model.Address ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Broj partnera:</td>
+                        <td><code>@Model.PartnerNumber</code></td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">OIB:</td>
+                        <td>@(Model.CroatianPIN ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Eksterni kod:</td>
+                        <td>@(Model.ExternalCode ?? "N/A")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-info-circle"></i> Dodatne informacije</h6>
+            <table class="table table-sm table-borderless">
+                <tbody>
+                    <tr>
+                        <td class="font-weight-bold">Tip partnera:</td>
+                        <td>
+                            @if (Model.PartnerTypeName == "Personal")
+                            {
+                                <span class="badge badge-info">Personal (Fizička osoba)</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Legal (Pravna osoba)</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Spol:</td>
+                        <td>
+                            @switch (Model.Gender)
+                            {
+                                case "M":
+                                    <i class="fas fa-mars text-primary"></i><span> @Model.GenderDisplay</span>
+                                    break;
+                                case "F":
+                                    <i class="fas fa-venus text-danger"></i><span> @Model.GenderDisplay</span>
+                                    break;
+                                case "N":
+                                    <i class="fas fa-genderless text-secondary"></i><span> @Model.GenderDisplay</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Strani partner:</td>
+                        <td>
+                            @if (Model.IsForeign)
+                            {
+                                <span class="badge badge-warning">Da</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-light">Ne</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Kreirao:</td>
+                        <td>@Model.CreateByUser</td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">Datum kreiranja:</td>
+                        <td>@Model.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") UTC</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <hr />
+    
+    <div class="row">
+        <div class="col-12">
+            <h6 class="text-primary">
+                <i class="fas fa-file-contract"></i> Police osiguranja 
+                <span class="badge badge-primary badge-pill">@Model.PolicyCount</span>
+            </h6>
+            
+            @if (Model.Policies.Any())
+            {
+                <div class="alert alert-info">
+                    <strong>Ukupan iznos svih polica:</strong> @Model.TotalPolicyAmount.ToString("N2") kn
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Broj police</th>
+                                <th>Iznos (kn)</th>
+                                <th>Datum kreiranja</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var policy in Model.Policies)
+                            {
+                                <tr>
+                                    <td><code>@policy.PolicyNumber</code></td>
+                                    <td class="text-right font-weight-bold">@policy.PolicyAmount.ToString("N2")</td>
+                                    <td>@policy.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Partner nema unesenih polica.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">Zatvori</button>
+</div>

@@ -1,0 +1,243 @@
+@model InsurancePartnerHub.Models.Partner
+
+@{
+    ViewData["Title"] = "Dodaj novog partnera";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-plus"></i> Dodaj novog partnera
+                    </h3>
+                </div>
+                <div class="card-body">
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Molimo ispravite sljedeće greške:</h5>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" id="partnerForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="FirstName">Ime *</label>
+                                <input type="text" id="FirstName" name="FirstName" class="form-control" placeholder="Unesite ime" value="@Model?.FirstName" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="LastName">Prezime *</label>
+                                <input type="text" id="LastName" name="LastName" class="form-control" placeholder="Unesite prezime" value="@Model?.LastName" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Address">Adresa</label>
+                            <input type="text" id="Address" name="Address" class="form-control" placeholder="Unesite adresu (neobavezno)" value="@Model?.Address" />
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="PartnerNumber">Broj partnera *</label>
+                                <input type="text" id="PartnerNumber" name="PartnerNumber" class="form-control" placeholder="20 znamenki" maxlength="20" value="@Model?.PartnerNumber" />
+                                <small class="form-text text-muted">Točno 20 znamenki</small>
+                                <span asp-validation-for="PartnerNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="CroatianPIN">OIB</label>
+                                <input type="text" id="CroatianPIN" name="CroatianPIN" class="form-control" placeholder="11 znamenki (neobavezno)" maxlength="11" value="@Model?.CroatianPIN" />
+                                <small class="form-text text-muted">11 znamenki</small>
+                                <span asp-validation-for="CroatianPIN" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label for="PartnerTypeId">Tip partnera *</label>
+                                <select id="PartnerTypeId" name="PartnerTypeId" class="form-control">
+                                    <option value="">-- Odaberite --</option>
+                                    <option value="1">Personal (Fizička osoba)</option>
+                                    <option value="2">Legal (Pravna osoba)</option>
+                                </select>
+                                <span asp-validation-for="PartnerTypeId" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="Gender">Spol *</label>
+                                <select id="Gender" name="Gender" class="form-control">
+                                    <option value="">-- Odaberite --</option>
+                                    <option value="M">M - Muško</option>
+                                    <option value="F">F - Žensko</option>
+                                    <option value="N">N</option>
+                                </select>
+                                <span asp-validation-for="Gender" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="IsForeign">Strani partner *</label>
+                                <select id="IsForeign" name="IsForeign" class="form-control">
+                                    <option value="false">Ne</option>
+                                    <option value="true">Da</option>
+                                </select>
+                                <span asp-validation-for="IsForeign" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="ExternalCode">Eksterni kod *</label>
+                                <input type="text" id="ExternalCode" name="ExternalCode" class="form-control" placeholder="10-20 znakova" maxlength="20" value="@Model?.ExternalCode" />
+                                <small class="form-text text-muted">10-20 znakova (jedinstven)</small>
+                                <span asp-validation-for="ExternalCode" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="CreateByUser">Email korisnika *</label>
+                                <input type="email" id="CreateByUser" name="CreateByUser" class="form-control" placeholder="korisnik@email.com" value="@Model?.CreateByUser" />
+                                <span asp-validation-for="CreateByUser" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle"></i> Polja označena sa * su obavezna
+                            </small>
+                        </div>
+
+                        <hr />
+
+                        <div class="form-group mb-0">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> Spremi partnera
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg ml-2">
+                                <i class="fas fa-times"></i> Odustani
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        $(document).ready(function () {
+           
+            $('#PartnerNumber').on('input', function () {
+                this.value = this.value.replace(/\D/g, '');
+            });
+
+            
+            $('#CroatianPIN').on('input', function () {
+                this.value = this.value.replace(/\D/g, '');
+            });
+
+            
+            $('#partnerForm').on('submit', function (e) {
+                var partnerNumber = $('#PartnerNumber').val().trim();
+                var croatianPIN = $('#CroatianPIN').val().trim();
+                var externalCode = $('#ExternalCode').val().trim();
+                var firstName = $('#FirstName').val().trim();
+                var lastName = $('#LastName').val().trim();
+                var email = $('#CreateByUser').val().trim();
+                var gender = $('#Gender').val();
+                var partnerTypeId = $('#PartnerTypeId').val();
+
+                
+                console.log('=== FORM VALUES ===');
+                console.log('FirstName:', firstName);
+                console.log('LastName:', lastName);
+                console.log('PartnerNumber:', partnerNumber);
+                console.log('CroatianPIN:', croatianPIN);
+                console.log('ExternalCode:', externalCode);
+                console.log('Email:', email);
+                console.log('Gender:', gender);
+                console.log('PartnerTypeId:', partnerTypeId);
+
+                // Validacija imena
+                if (!firstName || firstName.length < 2) {
+                    e.preventDefault();
+                    alert('Ime mora imati najmanje 2 znaka!');
+                    $('#FirstName').focus();
+                    return false;
+                }
+
+                // Validacija prezimena
+                if (!lastName || lastName.length < 2) {
+                    e.preventDefault();
+                    alert('Prezime mora imati najmanje 2 znaka!');
+                    $('#LastName').focus();
+                    return false;
+                }
+
+                // Validacija broja partnera
+                if (!partnerNumber || partnerNumber.length !== 20) {
+                    e.preventDefault();
+                    alert('Broj partnera mora imati točno 20 znamenki!');
+                    $('#PartnerNumber').focus();
+                    return false;
+                }
+
+                // Validacija OIB-a (samo ako je unesen)
+                if (croatianPIN.length > 0 && croatianPIN.length !== 11) {
+                    e.preventDefault();
+                    alert('OIB mora imati točno 11 znamenki ili biti prazan!');
+                    $('#CroatianPIN').focus();
+                    return false;
+                }
+
+                // Validacija eksternog koda 
+                if (externalCode.length > 0 && externalCode.length < 10) {
+                    e.preventDefault();
+                    alert('Eksterni kod mora imati najmanje 10 znakova!');
+                    $('#ExternalCode').focus();
+                    return false;
+                }
+
+                // Validacija emaila
+                if (!email || email.length < 5) {
+                    e.preventDefault();
+                    alert('Email korisnika je obavezan!');
+                    $('#CreateByUser').focus();
+                    return false;
+                }
+
+                // Validacija spola
+                if (!gender || gender === '') {
+                    e.preventDefault();
+                    alert('Spol je obavezan!');
+                    $('#Gender').focus();
+                    return false;
+                }
+
+                // Validacija tipa partnera
+                if (!partnerTypeId || partnerTypeId === '') {
+                    e.preventDefault();
+                    alert('Tip partnera je obavezan!');
+                    $('#PartnerTypeId').focus();
+                    return false;
+                }
+
+                console.log('=== ALL VALIDATIONS PASSED ===');
+                // Ako je sve u redu, mozemo submitat
+                return true;
+            });
+        });
+    </script>
+}

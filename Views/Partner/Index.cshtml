@@ -1,0 +1,278 @@
+@model IEnumerable<InsurancePartnerHub.Models.PartnerListViewModel>
+
+@{
+    ViewData["Title"] = "Partneri osiguravajućeg društva";
+    var newPartnerId = ViewBag.NewPartnerId as int?;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-3">
+                <i class="fas fa-users"></i> Partneri osiguravajućeg društva
+            </h2>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col">
+            <a href="@Url.Action("Create", "Partner")" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> Dodaj novog partnera
+            </a>
+
+            <button type="button" class="btn btn-success btn-lg ml-2" id="addPolicyBtn">
+                <i class="fas fa-file-contract"></i> Dodaj policu partneru
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="partnersTable">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Puno ime</th>
+                            <th>Broj partnera</th>
+                            <th>OIB</th>
+                            <th>Tip</th>
+                            <th>Datum kreiranja</th>
+                            <th>Strani partner</th>
+                            <th>Spol</th>
+                            <th>Broj polica</th>
+                            <th>Ukupan iznos polica</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var partner in Model)
+                        {
+                            var rowClass = partner.Id == newPartnerId ? "table-success font-weight-bold newly-added" : "";
+                            var namePrefix = partner.IsHighRisk ? "* " : "";
+
+                            <tr class="partner-row @rowClass" data-partner-id="@partner.Id">
+                                <td>@namePrefix@partner.FullName</td>
+                                <td>@partner.PartnerNumber</td>
+                                <td>@(partner.CroatianPIN ?? "N/A")</td>
+                                <td>
+                                    @if (partner.PartnerTypeId == 1)
+                                    {
+                                        <span class="badge badge-info">Personal</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Legal</span>
+                                    }
+                                </td>
+                                <td>@partner.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    @if (partner.IsForeign)
+                                    {
+                                        <span class="badge badge-warning">Da</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-light">Ne</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (partner.Gender){
+                                        case "M":
+                                    <i class="fas fa-mars text-primary"></i><span>M</span>
+                                     break;
+                                        case "F":
+                                    <i class="fas fa-venus text-danger"></i><span>F</span>
+                                    break;
+                                        case "N":
+                                    <i class="fas fa-genderless text-secondary"></i><span>N</span>
+                                    break;
+                                }
+                                </td>
+                                <td>
+                                    <span class="badge badge-pill badge-primary">@partner.PolicyCount</span>
+                                </td>
+                                <td>@partner.TotalPolicyAmount.ToString("N2") kn</td>
+                                <td class="action-cell">
+                                    <button class="btn btn-outline-danger btn-delete delete-partner"
+                                            data-id="@partner.Id"
+                                            title="Obriši partnera">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle"></i> Nema unesenih partnera. Kliknite na gumb "Dodaj novog partnera" za unos prvog partnera.
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="partnerDetailsModal" tabindex="-1" role="dialog" aria-labelledby="partnerDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" id="partnerDetailsContent"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="addPolicyModal" tabindex="-1" role="dialog" aria-labelledby="addPolicyModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addPolicyModalLabel">
+                    <i class="fas fa-file-contract"></i> Dodaj policu partneru
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="addPolicyForm">
+                <div class="modal-body">
+                    <div id="policyErrorAlert" class="alert alert-danger d-none"></div>
+
+                    <div class="form-group">
+                        <label for="policyPartnerId">Partner *</label>
+                        <select class="form-control" id="policyPartnerId" name="PartnerId" required>
+                            <option value="">-- Odaberite partnera --</option>
+                            @foreach (var partner in Model)
+                            {
+                                <option value="@partner.Id">@partner.FullName (@partner.PartnerNumber)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policyNumber">Broj police *</label>
+                        <input type="text" class="form-control" id="policyNumber" name="PolicyNumber"
+                               minlength="10" maxlength="15" required
+                               placeholder="Unesite broj police (10-15 znakova)">
+                        <small class="form-text text-muted">Broj police mora imati između 10 i 15 znakova</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policyAmount">Iznos police (eur) *</label>
+                        <input type="number" class="form-control" id="policyAmount" name="PolicyAmount"
+                               step="0.01" min="0.01" required
+                               placeholder="Unesite iznos police">
+                        <small class="form-text text-muted">Iznos mora biti veći od 0</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Odustani</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Spremi policu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            
+            $('.partner-row').on('click', function () {
+                var partnerId = $(this).data('partner-id');
+                loadPartnerDetails(partnerId);
+            });
+
+            function loadPartnerDetails(partnerId) {
+                $.ajax({
+                    url: '@Url.Action("Details", "Partner")/' + partnerId,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#partnerDetailsContent').html(data);
+                        $('#partnerDetailsModal').modal('show');
+                    },
+                    error: function () {
+                        alert('Greška pri učitavanju detalja partnera.');
+                    }
+                });
+            }
+
+            $('#addPolicyBtn').on('click', function () {
+                $('#addPolicyForm')[0].reset();
+                $('#policyErrorAlert').addClass('d-none');
+                $('#addPolicyModal').modal('show');
+            });
+
+            $('#addPolicyForm').on('submit', function (e) {
+                e.preventDefault();
+
+                var formData = {
+                    PartnerId: $('#policyPartnerId').val(),
+                    PolicyNumber: $('#policyNumber').val(),
+                    PolicyAmount: $('#policyAmount').val(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("CreatePolicy", "Partner")',
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#addPolicyModal').modal('hide');
+                            location.reload();
+                        } else {
+                            var errorHtml = '<ul class="mb-0">';
+                            response.errors.forEach(function (error) {
+                                errorHtml += '<li>' + error + '</li>';
+                            });
+                            errorHtml += '</ul>';
+                            $('#policyErrorAlert').html(errorHtml).removeClass('d-none');
+                        }
+                    },
+                    error: function () {
+                        $('#policyErrorAlert').html('Došlo je do greške pri spremanju police.').removeClass('d-none');
+                    }
+                });
+            });
+
+            $(document).on('click', '.delete-partner', function (e) {
+                e.stopPropagation();
+                const id = $(this).data('id');
+
+                if (!confirm('Jeste li sigurni da želite obrisati ovog partnera?')) return;
+
+                $.ajax({
+                    url: '/Partner/DeletePartner',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Partner je uspješno obrisan.');
+                            location.reload();
+                        } else {
+                            alert('Greška pri brisanju partnera: ' + response.errors.join(', '));
+                        }
+                    },
+                    error: function () {
+                        alert('Došlo je do greške na serveru.');
+                    }
+                });
+            });
+
+            setTimeout(function () {
+                $('.newly-added').removeClass('table-success font-weight-bold');
+            }, 3000);
+        });
+    </script>
+}
